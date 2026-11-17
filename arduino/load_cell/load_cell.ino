@@ -9,6 +9,7 @@ int offsetDU{0};
 int adcVal{0};
 int freeMem{0};
 int calibrationFactor = 0;
+int startTimeMs{0};
 
 bool zeroButtonPressed{0};
 bool calibrationButtonPressed{0};
@@ -61,6 +62,7 @@ void setup() {
   pinMode(calibrationPin, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(zeroPin), zeroWeightISR, FALLING);
   attachInterrupt(digitalPinToInterrupt(calibrationPin), calibrationISR, FALLING);
+  startTimeMs = millis();
 }
 
 
@@ -73,11 +75,7 @@ void loop() {
   }
   else if (calibrationButtonPressed){ 
     printButtonPressed("Calibration");
-    Serial.print("[ INFO ] ");
-    Serial.print("Calibrating - I hope you put ");
-    Serial.print(CALIBRATION_WEIGHT);
-    Serial.print(" on the scale........");
-    Serial.println();
+    printInfo("Calibrating - reference weight is ", CALIBRATION_WEIGHT, "g");
     calibrationButtonPressed = false; 
   }
   
@@ -88,7 +86,7 @@ void loop() {
 
   if (actualMassGrams > weightLimitGrams)
     printError("Weight exceeds the limit!");
-  else{
+  else if ((millis() - startTimeMs) < RUN_TIME_MS){
     int monitorPeriodMs = 2000;
     int plotPeriodMs = 100;
     PLOT ? serialPlotter(plotPeriodMs) : serialMonitor(monitorPeriodMs);

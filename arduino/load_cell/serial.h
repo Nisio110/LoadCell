@@ -10,5 +10,7 @@ const String ANSI_PURPLE {"\033[35m"};
 void printReading(String name, int value, String unit);
 void printButtonPressed(String name);
 void printError(String description);
+void printInfo(String info);
+void printInfo(String info, int data, String unit);
 
 #endif
