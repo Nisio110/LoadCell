@@ -8,8 +8,9 @@ int voltsmV{0};
 int offsetDU{0};
 int adcVal{0};
 int freeMem{0};
-int calibrationFactor = 0;
-int startTimeMs{0};
+int calibrationFactor{0};
+int startupTimeMs{0};
+int currentTimeMs{0};
 
 bool zeroButtonPressed{0};
 bool calibrationButtonPressed{0};
@@ -56,39 +57,53 @@ void calibrationISR(){
 
 
 void setup() {
-  // put your setup code here, to run once:
   Serial.begin(9600);
   pinMode(zeroPin, INPUT_PULLUP);
   pinMode(calibrationPin, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(zeroPin), zeroWeightISR, FALLING);
   attachInterrupt(digitalPinToInterrupt(calibrationPin), calibrationISR, FALLING);
-  startTimeMs = millis();
+  startupTimeMs = millis();
 }
 
 
 
 void loop() {
-  // put your main code here, to run repeatedly:
-  if (zeroButtonPressed){ 
-    zeroButtonPressed = false;
-    printButtonPressed("Zero"); 
+  currentTimeMs = millis() - startupTimeMs;
+  if (currentTimeMs < START_DELAY_MS){
+    printInfo("Recording data in ", START_DELAY_MS - currentTimeMs, " ms");
   }
-  else if (calibrationButtonPressed){ 
-    printButtonPressed("Calibration");
-    printInfo("Calibrating - reference weight is ", CALIBRATION_WEIGHT, "g");
-    calibrationButtonPressed = false; 
-  }
-  
-  adcVal    = analogRead(adcPin);
-  offsetMassGrams = round(gPerDU  * (adcVal + offsetDU));
-  actualMassGrams = round(gPerDU * adcVal);
-  voltsmV   = round(mVPerDU *  adcVal);
+  else if (currentTimeMs < RUN_TIME_MS)
+  {
+    printInfo("Data recording started");
 
-  if (actualMassGrams > weightLimitGrams)
-    printError("Weight exceeds the limit!");
-  else if ((millis() - startTimeMs) < RUN_TIME_MS){
-    int monitorPeriodMs = 2000;
-    int plotPeriodMs = 100;
-    PLOT ? serialPlotter(plotPeriodMs) : serialMonitor(monitorPeriodMs);
+    if (zeroButtonPressed){ 
+      zeroButtonPressed = false;
+      printButtonPressed("Zero"); 
+    }
+    else if (calibrationButtonPressed){ 
+      printButtonPressed("Calibration");
+      Serial.print("[ INFO ] ");
+      Serial.print("Calibrating - I hope you put ");
+      Serial.print(CALIBRATION_WEIGHT);
+      Serial.print(" on the scale........");
+      Serial.println();
+      calibrationButtonPressed = false; 
+    }
+    
+    adcVal    = analogRead(adcPin);
+    offsetMassGrams = round(gPerDU  * (adcVal + offsetDU));
+    actualMassGrams = round(gPerDU * adcVal);
+    voltsmV   = round(mVPerDU *  adcVal);
+
+    if (actualMassGrams > weightLimitGrams)
+      printError("Weight exceeds the limit!");
+    else{
+      int monitorPeriodMs = 2000;
+      int plotPeriodMs = 100;
+      PLOT ? serialPlotter(plotPeriodMs) : serialMonitor(monitorPeriodMs);
+    }
+  }
+  else {
+    printInfo("Finished recording data");
   }
 }
