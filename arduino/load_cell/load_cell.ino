@@ -80,15 +80,12 @@ void loop() {
       zeroButtonPressed = false;
       printButtonPressed("Zero"); 
     }
+
     else if (calibrationButtonPressed){ 
       printButtonPressed("Calibration");
-      Serial.print("[ INFO ] ");
-      Serial.print("Calibrating - I hope you put ");
-      Serial.print(CALIBRATION_WEIGHT);
-      Serial.print(" on the scale........");
-      Serial.println();
       calibrationButtonPressed = false; 
-    }
+
+      printInfo( "Calibrating - Reference weight: ", CALIBRATION_WEIGHT, "g"); }
     
     adcVal    = analogRead(adcPin);
     offsetMassGrams = round(gPerDU  * (adcVal + offsetDU));
