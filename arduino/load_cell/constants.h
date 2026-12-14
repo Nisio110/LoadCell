@@ -4,13 +4,14 @@
 
 constexpr bool PLOT = true;
 
-constexpr int CALIBRATION_WEIGHT = 496;
+constexpr int CALIBRATION_WEIGHT = 501;
 constexpr int RUN_TIME_MS = 5000;
 constexpr int START_DELAY_MS = 2000;
 
-constexpr int MONITOR_TPER_MS = 2000;
-constexpr int BAUD_RATE = 250e3; // equivalent to bits/s in this case
-constexpr int PLOT_TPER_MS = std::round(1/BAUD_RATE);
+// baud rate is b/s, t_per is in ms, hence * 1000
+constexpr double MONITOR_TPER_MS = 2000;
+constexpr unsigned long BAUD_RATE = 2e6; // equivalent to bits/s in this case
+const double PLOT_TPER_MS = round(1000/(BAUD_RATE));
 
 float gPerDU = 1.063849; 
 // default value, adjustable via calibration

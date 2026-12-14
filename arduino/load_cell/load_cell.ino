@@ -25,7 +25,7 @@ void zeroWeightISR();
 void calibrationISR();
 
 void serialMonitor(int period){
-  int tMs = millis() - startupTimeMs;
+  float tMs = millis() - startupTimeMs;
   Serial.print(ANSI_PURPLE);
   Serial.print("[ READING ]  ");
   Serial.print(ANSI_RESET);
@@ -45,7 +45,7 @@ void serialMonitor(int period){
 }
 
 void serialPlotter(int period){
-  int tMs = millis() - startupTimeMs;
+  float tMs = millis() - startupTimeMs;
   
   Serial.print(offsetMassGrams);
   Serial.println();
@@ -74,26 +74,19 @@ void setup() {
   Serial.begin(BAUD_RATE);
   pinMode(zeroPin, INPUT_PULLUP);
   pinMode(calibrationPin, INPUT_PULLUP);
+
   attachInterrupt(digitalPinToInterrupt(zeroPin), zeroWeightISR, FALLING);
   attachInterrupt(digitalPinToInterrupt(calibrationPin), calibrationISR, FALLING);
+
   startupTimeMs = millis();
-  firstRun = true;
 }
 
 
 
 void loop() {
   currentTimeMs = millis() - startupTimeMs;
-  if (currentTimeMs < START_DELAY_MS){
-    //printInfo("Recording data in ", round((START_DELAY_MS - currentTimeMs)/1000), " s");
-  }
-  else if (currentTimeMs < (START_DELAY_MS + RUN_TIME_MS))
+  if (currentTimeMs < (START_DELAY_MS + RUN_TIME_MS))
   {
-    if (firstRun){
-
-      //printInfo("Data recording started");
-      firstRun = false;
-    }
 
     if (zeroButtonPressed){ 
       zeroButtonPressed = false;
@@ -104,23 +97,14 @@ void loop() {
       printButtonPressed("Calibration");
       calibrationButtonPressed = false; 
 
-      printInfo( "Calibrating - Reference weight: ", CALIBRATION_WEIGHT, "g"); }
+      printInfo( "Calibrating - Reference weight: ", CALIBRATION_WEIGHT, "g"); 
+    }
     
     adcVal    = analogRead(adcPin);
     offsetMassGrams = round(gPerDU  * (adcVal + offsetDU));
     actualMassGrams = round(gPerDU * adcVal);
     voltsmV   = round(mVPerDU *  adcVal);
 
-    if (actualMassGrams > weightLimitGrams)
-      printError("Weight exceeds the limit!");
-    else{
-      PLOT ? serialPlotter(PLOT_TPER_MS) : serialMonitor(MONITOR_TPER_MS);
-    }
+    PLOT ? serialPlotter(PLOT_TPER_MS) : serialMonitor(MONITOR_TPER_MS);
   }
-  else if (!finishedRecording){
-    finishedRecording = true;
-    //Serial.println();
-    //printInfo("Finished recording data");
-  }
-  
 }
